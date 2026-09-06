@@ -1,6 +1,7 @@
-import React from "react";
 import { useState } from "react";
-import { X } from "lucide-react";
+import { CheckCircle2, FileText, Plus, Sparkles, X } from "lucide-react";
+import "./App.css";
+
 const App = () => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -9,8 +10,10 @@ const App = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    if (!title.trim() && !description.trim()) return;
+
     const newTask = [...task];
-    newTask.push({ title, description });
+    newTask.push({ title: title.trim() || "Untitled note", description: description.trim() });
     setTask(newTask);
 
     setTitle("");
@@ -22,65 +25,52 @@ const App = () => {
     newTask.splice(idx, 1);
     setTask(newTask);
   };
-  return (
-    <div className="min-h-screen lg:flex bg-gray-100 ">
-      <form
-        onSubmit={handleSubmit}
-        className="flex gap-5  items-start  flex-col p-10 lg:w-1/2 "
-      >
-        <h1 className="text-2xl font-bold ">ADD NOTES</h1>
-        {/* input for heading */}
-        <input
-          className="px-5 py-2 border-1 rounded outline-none w-full"
-          type="text"
-          placeholder="Enter a note..."
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-        {/* 2nd input */}
-        <textarea
-          className="px-5 py-2 border-1 rounded outline-none w-full h-30 flex-row flex items-start"
-          placeholder="Enter what you want....."
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-        <button
-          className="active:bg-blue-600 active:scale-95 px-5 py-2 bg-blue-500 w-full text-white outline-none rounded"
-          type="submit"
-        >
-          Add Note
-        </button>
-        {/* <img
-          className="w-80 m-10 rotate-y-180"
-          src="https://www.freeiconspng.com/uploads/writing-png-18.png"
-          alt=""
-        /> */}
-      </form>
-      <div className=" p-10 lg:w-1/2 gap-5">
-        <h1 className="text-2xl font-bold ">YOUR NOTES</h1>
-        <div className="flex flex-wrap gap-5 mt-5 overflow-autoh-full ">
-          {task.map(function (elem, idx) {
-            return (
-              <div
-                key={idx}
-                className="p-5 h-50 w-40 rounded-2xl bg-blue-200 relative"
-              >
-                <h2
-                  onClick={() => {
-                    deleteTask(idx);
-                  }}
-                  className="absolute top-3 right-3 text-xs rounded-full bg-gray-200 p-1 flex items-center cursor-pointer active:scale-95"
-                >
-                  <X size={18} />
-                </h2>
-                <h2 className="font-bold text-sm">{elem.title}</h2>
-                <p className="text-xs mt-2">{elem.description}</p>
+
+    return (
+      <main className="app-shell">
+        <header className="topbar">
+          <div className="brand"><span className="brand-mark"><Sparkles size={17} /></span> memo</div>
+          <div className="topbar-status"><span className="status-dot" /> Your quiet corner for ideas</div>
+        </header>
+
+        <div className="workspace">
+          <section className="composer-panel">
+            <div className="eyebrow"><span>01</span> Capture a thought</div>
+            <h1 className="h1" >Make room for<br /><em>what matters.</em></h1>
+            <p className="intro">A small place for the big ideas, passing thoughts, and everything in between.</p>
+
+            <form onSubmit={handleSubmit} className="note-form">
+              <label htmlFor="note-title">Title</label>
+              <input id="note-title" type="text" placeholder="Give it a name..." value={title} onChange={(e) => setTitle(e.target.value)} />
+              <label htmlFor="note-description">Your thought</label>
+              <textarea id="note-description" placeholder="Write freely here..." value={description} onChange={(e) => setDescription(e.target.value)} />
+              <button className="add-button" type="submit"><Plus size={19} /> Add to your notes</button>
+            </form>
+
+            <div className="composer-footer"><CheckCircle2 size={16} /> Nothing is saved anywhere but here.</div>
+          </section>
+
+          <section className="notes-panel">
+            <div className="notes-heading">
+              <div><div className="eyebrow"><span>02</span> Your collection</div><h2>Recent notes <small>{String(task.length).padStart(2, "0")}</small></h2></div>
+              <FileText className="heading-icon" size={30} strokeWidth={1.5} />
+            </div>
+            {task.length === 0 ? (
+              <div className="empty-state"><div className="empty-icon"><FileText size={27} /></div><h3>Your page is clear.</h3><p>Start with a thought on the left.<br />It will find a home here.</p></div>
+            ) : (
+              <div className="notes-grid">
+                {task.map((elem, idx) => (
+                  <article key={idx} className={`note-card note-color-${idx % 4}`}>
+                    <button onClick={() => deleteTask(idx)} className="delete-button" aria-label={`Delete ${elem.title}`}><X size={17} /></button>
+                    <span className="note-number">{String(idx + 1).padStart(2, "0")}</span>
+                    <h3>{elem.title}</h3><p>{elem.description || "A note waiting for more detail."}</p>
+                  </article>
+                ))}
               </div>
-            );
-          })}
+            )}
+          </section>
         </div>
-      </div>
-    </div>
+      </main>
   );
 };
 
